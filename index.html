@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เทมเพลตนำเสนอประชุมประจำสัปดาห์</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Template Selector */
+        .template-selector {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .template-selector h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .template-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .template-btn {
+            padding: 12px 24px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .template-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .template-btn.active {
+            background: #764ba2;
+        }
+
+        /* Presentation Container */
+        .presentation-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .presentation {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            display: none;
+        }
+
+        .presentation.active {
+            display: block;
+        }
+
+        /* Slides */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Slide Layouts */
+        .slide-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .slide-header h2 {
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 60px;
+        }
+
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .title-slide h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            animation: fadeInUp 0.8s 0.2s both;
+        }
+
+        .title-slide .date {
+            font-size: 1.2em;
+            opacity: 0.8;
+            animation: fadeInUp 0.8s 0.4s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Content Elements */
+        h3 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h4 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Status Table */
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .status-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .status-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .status-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status.green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.yellow {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.red {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Price Comparison Table */
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        .price-table th {
+            background: #764ba2;
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .price-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .price-table .product-name {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .price-table .best-price {
+            background: #d4edda;
+            font-weight: bold;
+        }
+
+        .price-table .our-price {
+            background: #f0f4ff;
+        }
+
+        /* Charts Container */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .chart-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h5 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Bar Chart */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            padding: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            margin: 0 5px;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            transform: scale(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8em;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .metric-change {
+            margin-top: 10px;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .metric-change.positive {
+            color: #28a745;
+        }
+
+        .metric-change.negative {
+            color: #dc3545;
+        }
+
+        /* Action Items */
+        .action-items {
+            background: #fff3cd;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .action-items h4 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .action-list {
+            list-style: none;
+        }
+
+        .action-list li {
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-owner {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            font-weight: 500;
+            color: #666;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Insights Section */
+        .insights-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+
+        .insights-list {
+            list-style: none;
+        }
+
+        .insights-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .insights-list li:before {
+            content: "💡";
+            flex-shrink: 0;
+        }
+
+        /* Inventory Health */
+        .inventory-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .inventory-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .inventory-card.dead {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        .inventory-card.slow {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+
+        .inventory-card.healthy {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .inventory-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .inventory-card .label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 20px;
+            }
+
+            h3 {
+                font-size: 1.5em;
+            }
+
+            .title-slide h1 {
+                font-size: 2em;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .price-table {
+                font-size: 0.85em;
+            }
+
+            .price-table td, .price-table th {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Template Selector -->
+    <div class="template-selector">
+        <h1>📊 เทมเพลตนำเสนอประชุมประจำสัปดาห์</h1>
+        <div class="template-buttons">
+            <button class="template-btn active" onclick="showTemplate('week1')">สัปดาห์ 1: ตลาดและยอดขาย</button>
+            <button class="template-btn" onclick="showTemplate('week2')">สัปดาห์ 2: กำไรและต้นทุน</button>
+            <button class="template-btn" onclick="showTemplate('week3')">สัปดาห์ 3: สินค้าคงคลังและเงินสด</button>
+            <button class="template-btn" onclick="showTemplate('week4')">สัปดาห์ 4: กลยุทธ์และบทเรียน</button>
+        </div>
+    </div>
+
+    <!-- Presentation Container -->
+    <div class="presentation-container">
+        <!-- Week 1: Sales & Market -->
+        <div id="week1" class="presentation active">
+            <!-- Slide 1: Title -->
+            <div class="slide active title-slide">
+                <h1>📈 ตลาดและยอดขาย</h1>
+                <div class="subtitle">การประชุมประจำสัปดาห์ที่ 1</div>
+                <div class="date">วันที่: <span id="date1"></span></div>
+            </div>
+
+            <!-- Slide 2: Action Items Review -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>✅ สรุปงานสัปดาห์ที่แล้ว</h3>
+                    <table class="status-table">
+                        <thead>
+                            <tr>
+                                <th>งานที่มอบหมาย</th>
+                                <th>ผู้รับผิดชอบ</th>
+                                <th>กำหนดส่ง</th>
+                                <th>สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ต่อรองราคากับผู้ขายรายเอ</td>
+                                <td>ทีมจัดซื้อ</td>
+                                <td>15/01/2568</td>
+                                <td><span class="status green">✅ เสร็จแล้ว</span></td>
+                            </tr>
+                            <tr>
+                                <td>จัดโปรโมชั่นสินค้ารหัส 123</td>
+                                <td>ทีมการตลาด</td>
+                                <td>16/01/2568</td>
+                                <td><span class="status yellow">🔄 กำลังดำเนินการ</span></td>
+                            </tr>
+                            <tr>
+                                <td>ระบายสินค้าค้างนาน</td>
+                                <td>ทีมคลังสินค้า</td>
+                                <td>14/01/2568</td>
+                                <td><span class="status red">⚠️ ล่าช้า</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 3: Sales Performance -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>💰 ผลการขายเทียบกับเป้าหมาย</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">฿2.5 ล้าน</div>
+                            <div class="metric-label">ยอดขายเดือนนี้</div>
+                            <div class="metric-change positive">↑ 15% จากปีที่แล้ว</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">85%</div>
+                            <div class="metric-label">บรรลุเป้า</div>
+                            <div class="metric-change negative">↓ 5% จากแผน</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">342 รายการ</div>
+                            <div class="metric-label">จำนวนคำสั่งซื้อ</div>
+                            <div class="metric-change positive">↑ 8% จากสัปดาห์ที่แล้ว</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">฿7,310</div>
+                            <div class="metric-label">มูลค่าเฉลี่ยต่อใบเสร็จ</div>
+                            <div class="metric-change positive">↑ 12% จากเดือนที่แล้ว</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Price Survey -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🔍 เปรียบเทียบราคาสินค้าขายดีกับคู่แข่ง</h3>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>สินค้า</th>
+                                <th>ราคาเรา</th>
+                                <th>ร้าน A</th>
+                                <th>ร้าน B</th>
+                                <th>ร้าน C</th>
+                                <th>ต่ำสุด</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="product-name">โทรศัพท์รุ่นฮิต X</td>
+                                <td class="our-price">฿15,900</td>
+                                <td>฿16,500</td>
+                                <td>฿15,990</td>
+                                <td class="best-price">฿15,700</td>
+                                <td>ร้าน C</td>
+                            </tr>
+                            <tr>
+                                <td class="product-name">แท็บเล็ต 10 นิ้ว</td>
+                                <td class="our-price best-price">฿8,990</td>
+                                <td>฿9,500</td>
+                                <td>฿9,290</td>
+                                <td>฿9,100</td>
+                                <td>เรา ✓</td>
+                            </tr>
+                            <tr>
+                                <td class="product-name">หูฟังไร้สาย Pro</td>
+                                <td class="our-price">฿4,590</td>
+                                <td class="best-price">฿4,290</td>
+                                <td>฿4,490</td>
+                                <td>฿4,390</td>
+                                <td>ร้าน A</td>
+                            </tr>
+                            <tr>
+                                <td class="product-name">ลำโพงพกพา</td>
+                                <td class="our-price best-price">฿2,990</td>
+                                <td>฿3,290</td>
+                                <td>฿3,190</td>
+                                <td>฿3,090</td>
+                                <td>เรา ✓</td>
+                            </tr>
+                            <tr>
+                                <td class="product-name">สมาร์ทวอทช์</td>
+                                <td class="our-price">฿6,900</td>
+                                <td>฿6,790</td>
+                                <td class="best-price">฿6,590</td>
+                                <td>฿6,890</td>
+                                <td>ร้าน B</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="insights-box" style="margin-top: 20px;">
+                        <h4>💡 ข้อสังเกต</h4>
+                        <ul class="insights-list">
+                            <li>เรามีราคาดีที่สุดใน 2 จาก 5 สินค้าขายดี (40%)</li>
+                            <li>โทรศัพท์และหูฟังควรปรับราคาให้แข่งขันได้มากขึ้น</li>
+                            <li>ร้าน C เริ่มลดราคาโทรศัพท์อย่างเห็นได้ชัด</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Top SKUs -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🏆 สินค้าขายดี 5 อันดับแรก</h3>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h5>ยอดขายตามสินค้า (พันบาท)</h5>
+                            <div class="bar-chart">
+                                <div class="bar" style="height: 80%">
+                                    <span class="bar-value">450</span>
+                                    <span class="bar-label">โทรศัพท์</span>
+                                </div>
+                                <div class="bar" style="height: 65%">
+                                    <span class="bar-value">380</span>
+                                    <span class="bar-label">แท็บเล็ต</span>
+                                </div>
+                                <div class="bar" style="height: 55%">
+                                    <span class="bar-value">320</span>
+                                    <span class="bar-label">หูฟัง</span>
+                                </div>
+                                <div class="bar" style="height: 45%">
+                                    <span class="bar-value">260</span>
+                                    <span class="bar-label">ลำโพง</span>
+                                </div>
+                                <div class="bar" style="height: 40%">
+                                    <span class="bar-value">230</span>
+                                    <span class="bar-label">สมาร์ทวอทช์</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h5>สัดส่วนช่องทางขาย (%)</h5>
+                            <div class="bar-chart">
+                                <div class="bar" style="height: 70%; background: linear-gradient(to top, #4CAF50, #8BC34A)">
+                                    <span class="bar-value">40%</span>
+                                    <span class="bar-label">ออนไลน์</span>
+                                </div>
+                                <div class="bar" style="height: 60%; background: linear-gradient(to top, #2196F3, #03A9F4)">
+                                    <span class="bar-value">35%</span>
+                                    <span class="bar-label">หน้าร้าน</span>
+                                </div>
+                                <div class="bar" style="height: 45%; background: linear-gradient(to top, #FF9800, #FFC107)">
+                                    <span class="bar-value">25%</span>
+                                    <span class="bar-label">ขายส่ง</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Market Insights -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🔍 ข้อมูลตลาดและคู่แข่ง</h3>
+                    <div class="insights-box">
+                        <h4>💡 สิ่งที่น่าสนใจสัปดาห์นี้</h4>
+                        <ul class="insights-list">
+                            <li>คู่แข่งรายเอลดราคาโทรศัพท์ลง 15% - ทำให้ส่วนแบ่งตลาดเราลดลง 3%</li>
+                            <li>สินค้าที่เป็นมิตรกับสิ่งแวดล้อมมีความนิยมเพิ่มขึ้น 25% จากเดือนก่อน</li>
+                            <li>ลูกค้าต้องการโปรโมชั่นแบบซื้อคู่มากขึ้น โดยเฉพาะช่วงสิ้นเดือน</li>
+                            <li>มีร้านใหม่เข้ามาแข่งขันในตลาดสินค้าระดับบน</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Action Plan -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 1: ตลาดและยอดขาย</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🎯 แผนปฏิบัติการ</h3>
+                    <div class="action-items">
+                        <h4>สิ่งที่ต้องทำในสัปดาห์นี้</h4>
+                        <ul class="action-list">
+                            <li>
+                                <span>1. เร่งโปรโมชั่นแท็บเล็ตและลำโพงเพื่อปิดช่องว่างยอดขาย</span>
+                                <span class="action-owner">ทีมการตลาด</span>
+                            </li>
+                            <li>
+                                <span>2. ต่อรองเงื่อนไขพิเศษกับผู้ขายรายบี</span>
+                                <span class="action-owner">ทีมจัดซื้อ</span>
+                            </li>
+                            <li>
+                                <span>3. ปรับราคาโทรศัพท์และหูฟังให้แข่งขันได้</span>
+                                <span class="action-owner">ทีมขาย</span>
+                            </li>
+                            <li>
+                                <span>4. เสนอแผนสินค้าที่เป็นมิตรกับสิ่งแวดล้อม</span>
+                                <span class="action-owner">ทีมพัฒนาสินค้า</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn" onclick="previousSlide('week1')">◀</button>
+                <span class="slide-counter">1 / 7</span>
+                <button class="nav-btn" onclick="nextSlide('week1')">▶</button>
+            </div>
+        </div>
+
+        <!-- Week 2: Margin & Cost -->
+        <div id="week2" class="presentation">
+            <!-- Slide 1: Title -->
+            <div class="slide active title-slide">
+                <h1>💎 กำไรและต้นทุน</h1>
+                <div class="subtitle">การประชุมประจำสัปดาห์ที่ 2</div>
+                <div class="date">วันที่: <span id="date2"></span></div>
+            </div>
+
+            <!-- Slide 2: Action Items Review -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 2: กำไรและต้นทุน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>✅ สรุปงานสัปดาห์ที่แล้ว</h3>
+                    <table class="status-table">
+                        <thead>
+                            <tr>
+                                <th>งานที่มอบหมาย</th>
+                                <th>ผู้รับผิดชอบ</th>
+                                <th>กำหนดส่ง</th>
+                                <th>สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ทบทวนราคาสินค้ากำไรต่ำ</td>
+                                <td>ทีมบัญชี</td>
+                                <td>22/01/2568</td>
+                                <td><span class="status green">✅ เสร็จแล้ว</span></td>
+                            </tr>
+                            <tr>
+                                <td>ต่อรองเงื่อนไขกับผู้ขาย 5 รายหลัก</td>
+                                <td>ทีมจัดซื้อ</td>
+                                <td>23/01/2568</td>
+                                <td><span class="status yellow">🔄 กำลังดำเนินการ</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 3: Margin Analysis -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 2: กำไรและต้นทุน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>📊 วิเคราะห์อัตรากำไรตามประเภทสินค้า</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">28.5%</div>
+                            <div class="metric-label">กำไรขั้นต้นรวม</div>
+                            <div class="metric-change negative">↓ 1.2% จากเป้า</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">32.1%</div>
+                            <div class="metric-label">อิเล็กทรอนิกส์</div>
+                            <div class="metric-change positive">↑ 2.3% จากเดือนก่อน</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">25.8%</div>
+                            <div class="metric-label">เครื่องใช้ไฟฟ้า</div>
+                            <div class="metric-change negative">↓ 3.1% จากเดือนก่อน</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">35.2%</div>
+                            <div class="metric-label">อุปกรณ์เสริม</div>
+                            <div class="metric-change positive">↑ 1.5% จากเดือนก่อน</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Supplier Update -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 2: กำไรและต้นทุน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🤝 สถานะการต่อรองกับผู้ขาย</h3>
+                    <table class="status-table">
+                        <thead>
+                            <tr>
+                                <th>ผู้ขาย</th>
+                                <th>เงื่อนไขปัจจุบัน</th>
+                                <th>เงื่อนไขที่เสนอ</th>
+                                <th>ผลกระทบ (บาท/ปี)</th>
+                                <th>สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ผู้ขาย เอ</td>
+                                <td>ส่วนลด 2% ใน 10 วัน</td>
+                                <td>ส่วนลด 3% ใน 10 วัน</td>
+                                <td>+150,000</td>
+                                <td><span class="status green">อนุมัติแล้ว</span></td>
+                            </tr>
+                            <tr>
+                                <td>ผู้ขาย บี</td>
+                                <td>จ่าย 30 วัน</td>
+                                <td>ส่วนลด 2% ใน 15 วัน</td>
+                                <td>+85,000</td>
+                                <td><span class="status yellow">กำลังเจรจา</span></td>
+                            </tr>
+                            <tr>
+                                <td>ผู้ขาย ซี</td>
+                                <td>ส่วนลด 1% ใน 10 วัน</td>
+                                <td>ส่วนลด 2% ใน 10 วัน</td>
+                                <td>+120,000</td>
+                                <td><span class="status yellow">รอตัดสินใจ</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 5: Action Plan -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 2: กำไรและต้นทุน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🎯 แผนปฏิบัติการ</h3>
+                    <div class="action-items">
+                        <h4>จุดเน้นสัปดาห์นี้</h4>
+                        <ul class="action-list">
+                            <li>
+                                <span>1. ปรับราคาสินค้ากำไรต่ำขึ้น 5%</span>
+                                <span class="action-owner">ทีมกำหนดราคา</span>
+                            </li>
+                            <li>
+                                <span>2. สรุปการเจรจากับผู้ขาย บี และ ซี</span>
+                                <span class="action-owner">ทีมจัดซื้อ</span>
+                            </li>
+                            <li>
+                                <span>3. เริ่มโครงการลดต้นทุนขนส่ง</span>
+                                <span class="action-owner">ทีมปฏิบัติการ</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn" onclick="previousSlide('week2')">◀</button>
+                <span class="slide-counter">1 / 5</span>
+                <button class="nav-btn" onclick="nextSlide('week2')">▶</button>
+            </div>
+        </div>
+
+        <!-- Week 3: Stock & Cash -->
+        <div id="week3" class="presentation">
+            <!-- Slide 1: Title -->
+            <div class="slide active title-slide">
+                <h1>📦 สินค้าคงคลังและเงินสด</h1>
+                <div class="subtitle">การประชุมประจำสัปดาห์ที่ 3</div>
+                <div class="date">วันที่: <span id="date3"></span></div>
+            </div>
+
+            <!-- Slide 2: Action Items Review -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 3: สินค้าคงคลังและเงินสด</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>✅ สรุปงานสัปดาห์ที่แล้ว</h3>
+                    <table class="status-table">
+                        <thead>
+                            <tr>
+                                <th>งานที่มอบหมาย</th>
+                                <th>ผู้รับผิดชอบ</th>
+                                <th>กำหนดส่ง</th>
+                                <th>สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ระบายสินค้าค้างเกิน 180 วัน</td>
+                                <td>คลังสินค้า</td>
+                                <td>29/01/2568</td>
+                                <td><span class="status yellow">🔄 เสร็จ 70%</span></td>
+                            </tr>
+                            <tr>
+                                <td>ปรับจุดสั่งซื้อสินค้าขายดี 20 รายการ</td>
+                                <td>ทีมวางแผน</td>
+                                <td>30/01/2568</td>
+                                <td><span class="status green">✅ เสร็จแล้ว</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 3: Inventory Health -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 3: สินค้าคงคลังและเงินสด</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>📦 สุขภาพสินค้าคงคลัง</h3>
+                    <div class="inventory-status">
+                        <div class="inventory-card dead">
+                            <div class="label">สินค้าค้างนาน (>180 วัน)</div>
+                            <div class="value">฿2.3 ล้าน</div>
+                            <div class="label">15% ของทั้งหมด</div>
+                        </div>
+                        <div class="inventory-card slow">
+                            <div class="label">สินค้าหมุนช้า (90-180 วัน)</div>
+                            <div class="value">฿3.5 ล้าน</div>
+                            <div class="label">23% ของทั้งหมด</div>
+                        </div>
+                        <div class="inventory-card healthy">
+                            <div class="label">สินค้าหมุนเร็ว (<90 วัน)</div>
+                            <div class="value">฿9.2 ล้าน</div>
+                            <div class="label">62% ของทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="metrics-grid" style="margin-top: 30px;">
+                        <div class="metric-card">
+                            <div class="metric-value">2.8 เดือน</div>
+                            <div class="metric-label">สินค้าคงเหลือ</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">45 วัน</div>
+                            <div class="metric-label">รอบหมุนเงินสด</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Cash Flow -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 3: สินค้าคงคลังและเงินสด</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>💵 วิเคราะห์กระแสเงินสด</h3>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h5>รอบการหมุนเงิน (วัน)</h5>
+                            <div class="bar-chart">
+                                <div class="bar" style="height: 70%; background: linear-gradient(to top, #FF5722, #FF9800)">
+                                    <span class="bar-value">65</span>
+                                    <span class="bar-label">ระยะเก็บสินค้า</span>
+                                </div>
+                                <div class="bar" style="height: 40%; background: linear-gradient(to top, #4CAF50, #8BC34A)">
+                                    <span class="bar-value">35</span>
+                                    <span class="bar-label">ระยะเก็บหนี้</span>
+                                </div>
+                                <div class="bar" style="height: 60%; background: linear-gradient(to top, #2196F3, #03A9F4)">
+                                    <span class="bar-value">55</span>
+                                    <span class="bar-label">ระยะจ่ายหนี้</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Action Plan -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 3: สินค้าคงคลังและเงินสด</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🎯 แผนปฏิบัติการ</h3>
+                    <div class="action-items">
+                        <h4>สิ่งที่ต้องทำด่วน</h4>
+                        <ul class="action-list">
+                            <li>
+                                <span>1. จัดเซลล์ระบายสินค้าค้างนาน</span>
+                                <span class="action-owner">ทีมขาย</span>
+                            </li>
+                            <li>
+                                <span>2. ขอขยายเวลาชำระเงินกับผู้ขาย</span>
+                                <span class="action-owner">ทีมบัญชี</span>
+                            </li>
+                            <li>
+                                <span>3. นำระบบสั่งแบบทันเวลาสำหรับสินค้าขายดี</span>
+                                <span class="action-owner">ทีมจัดส่ง</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn" onclick="previousSlide('week3')">◀</button>
+                <span class="slide-counter">1 / 5</span>
+                <button class="nav-btn" onclick="nextSlide('week3')">▶</button>
+            </div>
+        </div>
+
+        <!-- Week 4: Strategy & Learning -->
+        <div id="week4" class="presentation">
+            <!-- Slide 1: Title -->
+            <div class="slide active title-slide">
+                <h1>🚀 กลยุทธ์และบทเรียน</h1>
+                <div class="subtitle">การประชุมประจำสัปดาห์ที่ 4</div>
+                <div class="date">วันที่: <span id="date4"></span></div>
+            </div>
+
+            <!-- Slide 2: Promotion Review -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 4: กลยุทธ์และบทเรียน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>📈 ประเมินผลโปรโมชั่น</h3>
+                    <table class="status-table">
+                        <thead>
+                            <tr>
+                                <th>แคมเปญ</th>
+                                <th>เป้าหมาย</th>
+                                <th>ยอดจริง</th>
+                                <th>ผลตอบแทน</th>
+                                <th>บทเรียน</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>เซลล์ด่วนมกราคม</td>
+                                <td>฿500,000</td>
+                                <td>฿580,000</td>
+                                <td><span class="status green">3.2 เท่า</span></td>
+                                <td>การจำกัดเวลาช่วยกระตุ้นการซื้อ</td>
+                            </tr>
+                            <tr>
+                                <td>โปรซื้อคู่</td>
+                                <td>฿300,000</td>
+                                <td>฿250,000</td>
+                                <td><span class="status yellow">1.8 เท่า</span></td>
+                                <td>ต้องจับคู่สินค้าให้ดีกว่านี้</td>
+                            </tr>
+                            <tr>
+                                <td>สิทธิพิเศษสมาชิก</td>
+                                <td>฿200,000</td>
+                                <td>฿320,000</td>
+                                <td><span class="status green">4.1 เท่า</span></td>
+                                <td>โปรแกรมสมาชิกได้ผลดีมาก</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 3: Learning Summary -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 4: กลยุทธ์และบทเรียน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>🎓 สรุปบทเรียนประจำเดือน</h3>
+                    <div class="insights-box">
+                        <h4>✅ สิ่งที่ได้ผล (ทำต่อ)</h4>
+                        <ul class="insights-list">
+                            <li>เซลล์แบบนับถอยหลัง - เพิ่มการซื้อ 35%</li>
+                            <li>โปรโมชั่นเฉพาะสมาชิก - ยอดซื้อต่อคนสูงขึ้น 42%</li>
+                            <li>การตลาดผ่านไลน์ - อัตราการอ่าน 25%</li>
+                        </ul>
+                    </div>
+                    <div class="insights-box" style="background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); border-left-color: #f44336;">
+                        <h4>❌ สิ่งที่ไม่ได้ผล (เลิกทำ)</h4>
+                        <ul class="insights-list">
+                            <li>ส่งอีเมล์ทั่วไป - แค่ 3% ที่ซื้อ</li>
+                            <li>โปรโมชั่นซับซ้อน - ลูกค้างง</li>
+                            <li>โปรโมชั่นช่วงดึก - คนสนใจน้อย</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Next Month Strategy -->
+            <div class="slide">
+                <div class="slide-header">
+                    <h2>สัปดาห์ที่ 4: กลยุทธ์และบทเรียน</h2>
+                </div>
+                <div class="slide-content">
+                    <h3>📅 แผนเดือนหน้า</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">฿12 ล้าน</div>
+                            <div class="metric-label">เป้ายอดขาย</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">30%</div>
+                            <div class="metric-label">เป้ากำไรขั้นต้น</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">2.5 เดือน</div>
+                            <div class="metric-label">เป้าสินค้าคงเหลือ</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">40 วัน</div>
+                            <div class="metric-label">เป้ารอบหมุนเงิน</div>
+                        </div>
+                    </div>
+                    <div class="action-items" style="margin-top: 30px;">
+                        <h4>🎯 เป้าหมายเดือนหน้า</h4>
+                        <ul class="action-list">
+                            <li>
+                                <span>เพิ่มยอดขายออนไลน์เป็น 45% ภายในสิ้นเดือน</span>
+                                <span class="action-owner">ทีมออนไลน์</span>
+                            </li>
+                            <li>
+                                <span>เปิดตัวสินค้าเป็นมิตรกับสิ่งแวดล้อม 3 รายการ</span>
+                                <span class="action-owner">ทีมสินค้า</span>
+                            </li>
+                            <li>
+                                <span>ลดสินค้าค้างนานให้ต่ำกว่า 10%</span>
+                                <span class="action-owner">ทีมคลัง</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn" onclick="previousSlide('week4')">◀</button>
+                <span class="slide-counter">1 / 4</span>
+                <button class="nav-btn" onclick="nextSlide('week4')">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current dates
+        const today = new Date();
+        document.getElementById('date1').textContent = today.toLocaleDateString('th-TH', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+        document.getElementById('date2').textContent = today.toLocaleDateString('th-TH', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+        document.getElementById('date3').textContent = today.toLocaleDateString('th-TH', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+        document.getElementById('date4').textContent = today.toLocaleDateString('th-TH', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+
+        // Current slides for each presentation
+        let currentSlides = {
+            week1: 0,
+            week2: 0,
+            week3: 0,
+            week4: 0
+        };
+
+        // Show template
+        function showTemplate(templateId) {
+            // Hide all presentations
+            document.querySelectorAll('.presentation').forEach(pres => {
+                pres.classList.remove('active');
+            });
+            
+            // Show selected presentation
+            document.getElementById(templateId).classList.add('active');
+            
+            // Update button states
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Reset to first slide
+            showSlide(templateId, 0);
+        }
+
+        // Navigation functions
+        function showSlide(presentationId, slideIndex) {
+            const presentation = document.getElementById(presentationId);
+            const slides = presentation.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            
+            // Ensure slide index is within bounds
+            if (slideIndex < 0) slideIndex = 0;
+            if (slideIndex >= totalSlides) slideIndex = totalSlides - 1;
+            
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // Show current slide
+            slides[slideIndex].classList.add('active');
+            
+            // Update slide counter
+            const counter = presentation.querySelector('.slide-counter');
+            if (counter) {
+                counter.textContent = `${slideIndex + 1} / ${totalSlides}`;
+            }
+            
+            // Update navigation buttons
+            const prevBtn = presentation.querySelector('.nav-btn:first-child');
+            const nextBtn = presentation.querySelector('.nav-btn:last-child');
+            
+            if (prevBtn) prevBtn.disabled = (slideIndex === 0);
+            if (nextBtn) nextBtn.disabled = (slideIndex === totalSlides - 1);
+            
+            // Store current slide
+            currentSlides[presentationId] = slideIndex;
+        }
+
+        function nextSlide(presentationId) {
+            const currentSlide = currentSlides[presentationId];
+            showSlide(presentationId, currentSlide + 1);
+        }
+
+        function previousSlide(presentationId) {
+            const currentSlide = currentSlides[presentationId];
+            showSlide(presentationId, currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const activePresentation = document.querySelector('.presentation.active');
+            if (activePresentation) {
+                const presentationId = activePresentation.id;
+                if (e.key === 'ArrowRight') {
+                    nextSlide(presentationId);
+                } else if (e.key === 'ArrowLeft') {
+                    previousSlide(presentationId);
+                }
+            }
+        });
+
+        // Initialize
+        showSlide('week1', 0);
+    </script>
+</body>
+</html>
